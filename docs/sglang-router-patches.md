@@ -24,6 +24,16 @@
 补丁按manifest顺序应用；两类Router问题与plugin的请求/媒体策略是不同层次，
 不能只交付plugin或只安装本仓wheel就宣称完整修复。
 
+`0002-pd-error-response.patch`：
+
+- 保留Decode工作端HTTP错误状态，包括原先可能退化为500的413/422。
+- 优先读取error.message，回退顶层message，再回退原始响应体的UTF-8有损解码；
+  统一输出合法JSON错误，保留引号、换行、中文及长消息。
+- 对stream=true的失败也输出实际HTTP错误和JSON，不再拼接单引号伪SSE。
+  成功请求的流式路径不变；不承诺透传全部上游响应头。
+- 增加两个Rust回归，覆盖七种状态、三种JSON结构以及无效UTF-8文本。
+  这不是上游错误体大小限制；Router仍需读取错误体，worker有界摘要修复另在plugin。
+
 ## 独立源码准备
 
 使用已经取得的官方`sglang_router-0.3.2.tar.gz`；本工具不下载、不访问服务、不构建或安装。
@@ -54,6 +64,7 @@ cd "$BUILD_ROOT/router-0.3.2-patched"
 cargo build --locked --offline --manifest-path bindings/python/Cargo.toml
 cargo generate-lockfile --offline
 cargo test --locked --offline --test minimax_field_preservation
+cargo test --locked --offline --lib test_decode_error_response
 ```
 
 sdist携带bindings/python/Cargo.lock，但没有根Cargo.lock；第二条会为Rust根测试
@@ -80,6 +91,8 @@ CPU回归覆盖patch SHA/git语法、路径和解压安全、已有输出拒绝�
 
 历史构建记录曾使用Rust1.90与独立CPU环境，本次归仓不把历史执行冒充新编译；
 rustfmt及完整Router CI仍须正式构建环境补齐。原测试断言不修改，失败证据保留。
+历史同一PD错误候选含两项Rust测试及18/18原生Router mock通过，不等于本轮重跑或新机验收；
+本轮以两份原patch SHA不变及真实sdist前后源码SHA一致证明归仓没有悄悄改写候选。
 
 ## Skill与后续维护
 

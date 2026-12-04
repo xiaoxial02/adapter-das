@@ -24,6 +24,16 @@
         "tests/minimax_field_preservation.rs": "e68ea3ddef91f4c2cffdd24ff791040e32f9eb195ccb151f0376e5e9d3227e37",
         "tests/tokenizer/chat_template_integration.rs": "49f948425449761eef17f22621d7a20701d3cfb32a6457ac4bbffeb488240c12"
       }
+    },
+    {
+      "file": "0002-pd-error-response.patch",
+      "sha256": "9f46211ba220eaedb62c23cbb42984c204c84dfd469af99e4cbaff4d93bf4c16",
+      "before": {
+        "src/routers/http/pd_router.rs": "420e87009fd198a198f0c3c88ef1084a5d2867b6a57f8e3d4ac9190561d2f7f5"
+      },
+      "after": {
+        "src/routers/http/pd_router.rs": "fdd7aaa292c14c1c4ee0fa04afd1d01da970abd51c01edc70e0fced6a9d50943"
+      }
     }
   ]
 }

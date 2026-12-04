@@ -163,3 +163,42 @@ def test_archive_capacity_limit_precedes_output_creation(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match='limits'):
         subject.extract_source(archive([('root/file', tarfile.REGTYPE)]), tmp_path / 'output', 'root')
     assert not (tmp_path / 'output').exists()
+
+
+def test_router_patch_order_and_pd_regressions_are_preserved():
+    manifest = json.loads((subject.PATCHES / 'manifest.json').read_text())
+    assert [item['file'] for item in manifest['patches']] == [
+        '0001-multimodal-fields.patch', '0002-pd-error-response.patch']
+    patch = (subject.PATCHES / manifest['patches'][1]['file']).read_text()
+    assert manifest['patches'][1]['sha256'] == '9f46211ba220eaedb62c23cbb42984c204c84dfd469af99e4cbaff4d93bf4c16'
+    assert 'async fn test_decode_error_response_json_and_status()' in patch
+    assert 'async fn test_decode_error_response_plain_text()' in patch
+
+
+def second_patch(patches, manifest):
+    patch = b'--- a/file\n+++ b/file\n@@ -1 +1 @@\n-y\n\\ No newline at end of file\n+z\n\\ No newline at end of file\n'
+    (patches / 'second.patch').write_bytes(patch)
+    manifest['patches'].append(dict(file='second.patch', sha256=subject.sha256(patch),
+        before={'file': subject.sha256(b'y')}, after={'file': subject.sha256(b'z')}))
+
+
+def test_ordered_patch_chain_checks_each_intermediate_source(tmp_path, release):
+    sdist, patches, manifest = release
+    second_patch(patches, manifest)
+    (patches / 'manifest.json').write_text(json.dumps(manifest))
+    output = tmp_path / 'output'
+    record = subject.prepare(sdist, output)
+    assert (output / 'file').read_bytes() == b'z'
+    assert record['patches'] == [item['sha256'] for item in manifest['patches']]
+
+
+def test_reversed_patch_chain_fails_without_success_record(tmp_path, release):
+    sdist, patches, manifest = release
+    second_patch(patches, manifest)
+    manifest['patches'].reverse()
+    (patches / 'manifest.json').write_text(json.dumps(manifest))
+    output = tmp_path / 'output'
+    with pytest.raises(ValueError, match='Source checksum'):
+        subject.prepare(sdist, output)
+    assert (output / 'file').read_bytes() == b'x'
+    assert not (output / 'hcu-router-preparation.json').exists()
