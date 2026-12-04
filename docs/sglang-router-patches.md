@@ -1,0 +1,89 @@
+# SGLang Router 0.3.2交付补丁
+
+## 用途与归属
+
+按MiniMax交付要求，将独立Rust Router的修改作为**显式构建补丁**在adapter-das维护。
+这不是HCU算子桥，也不证明问题为HCU专属；不修改adapter/plugin运行时注册、
+平台语义或原生MR。安装hcu-adapter或sgl-kernel wheel不会自动应用这些补丁。
+宿主Python源码零写回约束不变，不新增运行时text patch白名单。
+
+入口为`patches/sglang-router/0.3.2/manifest.json`和
+`tools/prepare_sglang_router.py`。版本、原始sdist、每份patch、修改前后文件逐项绑定SHA256；
+不接受其他版本、预先改写的sdist或对已有安装目录原地覆盖。
+
+## 补丁范围
+
+`0001-multimodal-fields.patch`：
+
+- ChatCompletionRequest保留thinking字段，交给worker按实际模型策略校验。
+- image_url/video_url通过serde flatten保留扩展字段，包括FPS、尺寸及媒体参数；
+  不把fps=0等非法值静默删掉，合法性由原worker校验链决定。
+- 更新因Rust结构体新增字段受影响的构造器，新增六项字段保真Rust回归。
+- 不扩大到所有未知顶层参数或所有协议；字段透传不等于参数已被worker消费或功能验收。
+
+补丁按manifest顺序应用；两类Router问题与plugin的请求/媒体策略是不同层次，
+不能只交付plugin或只安装本仓wheel就宣称完整修复。
+
+## 独立源码准备
+
+使用已经取得的官方`sglang_router-0.3.2.tar.gz`；本工具不下载、不访问服务、不构建或安装。
+原始sdist SHA256为`bdbea1d54cce879fb83d2885d01ee3c006f242d0adbbac806f2fb2b91a5fe73d`。
+
+```bash
+ADAPTER=/path/to/adapter-das
+SDIST=/path/to/sglang_router-0.3.2.tar.gz
+BUILD_ROOT=/path/to/owned-build-directory
+python3 "$ADAPTER/tools/prepare_sglang_router.py" \
+  --sdist "$SDIST" --output "$BUILD_ROOT/router-0.3.2-patched"
+```
+
+要求Python3.10+、git及已存在且自有的BUILD_ROOT，输出目录必须不存在且位于adapter仓外。
+工具限制归档大小/解压总量/数量，拒绝链接、设备文件、越界路径及重复成员；
+仅在新目录解包，逐份git apply --check、应用及前后SHA核验。
+patch数据禁止换行自动转换，仅允许diff上下文空行的空格；应用时使用--whitespace=error，
+不豁免实际新增Rust代码的空白错误。
+错误时保留独立失败目录，不自动清理/重试/覆盖；成功才写hcu-router-preparation.json，
+其中native_built/installed/services_changed均为false。
+
+## 构建与回退边界
+
+在匹配工具链、Python ABI、protoc及依赖缓存的自有构建环境中，从准备后的目录构建：
+
+```bash
+cd "$BUILD_ROOT/router-0.3.2-patched"
+cargo build --locked --offline --manifest-path bindings/python/Cargo.toml
+cargo generate-lockfile --offline
+cargo test --locked --offline --test minimax_field_preservation
+```
+
+sdist携带bindings/python/Cargo.lock，但没有根Cargo.lock；第二条会为Rust根测试
+生成锁文件。发布流水线必须另行固定并审查该根锁、Rust/maturin/protoc、编译特性、
+Python ABI和产物SHA，不将仅源码固定称为完整依赖可复现构建。缺缓存应失败，
+不得静默去网下载或移除--locked掩盖漂移。本工具不修改锁文件或执行上述构建命令。
+
+构建结果需要按既有Router wheel流程打包，不能仅替换一个未知ABI的.so。
+部署前记录原包/二进制身份、启动参数和回退资源，再在自有停止/新建容器中显式安装，
+通过健康、字段透传、HTTP/流式错误语义及真实PD验证后放行。
+卸载/回退是回到已核验的原Router包和配置，不依赖Python适配层快关。
+不修改共享镜像、运行中服务或系统网络/RDMA。
+
+## 验证方法与状态
+
+```bash
+HCU_ADAPTER_HOST=none python3 -m pytest -q tests/adapter/test_sglang_router_patches.py
+HCU_ADAPTER_HOST=none python3 ci/l0_gate.py
+```
+
+CPU回归覆盖patch SHA/git语法、路径和解压安全、已有输出拒绝、错误源/错误patch/错误
+前后SHA拒绝、隔离git环境及独立输出应用。固定真实sdist的逐文件回放另作离线验证。
+这些不是Rust编译、原生Router网络行为、真实worker参数消费、GPU/PD或完整精度验收。
+
+历史构建记录曾使用Rust1.90与独立CPU环境，本次归仓不把历史执行冒充新编译；
+rustfmt及完整Router CI仍须正式构建环境补齐。原测试断言不修改，失败证据保留。
+
+## Skill与后续维护
+
+本任务使用`skills/hcu-adapter-dev/SKILL.md`，输入为Router原始sdist及SHA、
+补丁顺序、逐文件前后SHA、目标ABI和原部署组合；输出为可审阅patch、独立源码准备记录、
+离线/编译/部署分层结果和回退方案。新增版本不得放宽现有SHA；应另建版本目录，
+重做基线/契约/编译与PD验证。不要在sitecustomize或Python桥自动触发本工具。
