@@ -1,0 +1,29 @@
+# Copyright 2023-2024 SGLang Team
+# Licensed under the Apache License, Version 2.0 (the "License");
+from typing import Tuple
+
+MIN_SHORT_SIDE = 112
+MAX_ASPECT_RATIO = 200
+
+def _compute_aligned_size(
+    height: int, width: int, factor: int, max_long_side_pixel: int
+) -> Tuple[int, int]:
+    # Returns (height, width): shrink the long side to the cap (max_long_side_pixel
+    # rounded down to factor), else enlarge a short side below MIN_SHORT_SIDE;
+    # the cap wins when an extreme aspect ratio cannot satisfy both.
+    ratio = max(height, width) / min(height, width)
+    if ratio > MAX_ASPECT_RATIO:
+        raise ValueError(
+            f"media aspect ratio must be <= {MAX_ASPECT_RATIO}, got {ratio:.1f}"
+        )
+    cap = max_long_side_pixel - max_long_side_pixel % factor
+    if max(height, width) > cap:
+        beta = cap / max(height, width)
+    elif min(height, width) < MIN_SHORT_SIDE:
+        beta = min(MIN_SHORT_SIDE / min(height, width), cap / max(height, width))
+    else:
+        beta = 1.0
+    return (
+        max(factor, round(height * beta / factor) * factor),
+        max(factor, round(width * beta / factor) * factor),
+    )

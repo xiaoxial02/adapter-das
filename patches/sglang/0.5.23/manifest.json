@@ -1,0 +1,17 @@
+{
+  "component": "sglang-minimax-f03",
+  "version": "0.5.23",
+  "source": {
+    "repository": "https://github.com/sgl-project/sglang",
+    "tag": "v0.5.23",
+    "tag_object": "7df5dd09bc2f0e7e1509a1f7c2a40dff00ad8a01",
+    "commit": "297e54fd105e974cdf401e5b4d20253a22c16f90",
+    "path": "python/sglang/srt/multimodal/processors/minimax_m3_vl.py",
+    "sha256": "0e0fd8c23ceeae79c7feee8a944cb6b382aaf6bc7a63af96879d87d0f82fa952"
+  },
+  "patch": {
+    "file": "0001-minimax-short-side-resize.patch",
+    "sha256": "a3bb78ed1771ccf00418baa94c6ce4b856d0540339b8b04681c22ca8500b09dc",
+    "after_sha256": "0341bbaacc6cb74c8bff396ab6a4d041b81640503206d8a26ea2da18dd0d769a"
+  }
+}

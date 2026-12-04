@@ -5,6 +5,8 @@
 
 MiniMax独立Rust Router的显式源码准备/构建补丁见[Router交付说明](sglang-router-patches.md)。
 它不包含在这两张wheel中，不由adapter安装或启动自动应用。
+MiniMax processor F03的v0.5.23离线候选准备见[F03交付说明](sglang-f03-patch.md)；
+它不在双wheel安装时自动应用，属于另行审查的上游构建差异。
 
 ## 1. 前置条件
 

@@ -6,6 +6,14 @@
 
 ## 1. 外部开源项目
 
+### SGLang MiniMax F03（Apache-2.0，构建补丁）
+
+- 来源：sgl-project/sglang v0.5.23，commit `297e54fd105e974cdf401e5b4d20253a22c16f90`。
+- 原路径：`python/sglang/srt/multimodal/processors/minimax_m3_vl.py`。
+- 本地路径：`patches/sglang/0.5.23/`，仅短边缩放差异及固定来源清单；测试fixture为常量与纯函数节选，保留原声明。
+- 修改范围：仅短边放大比例及对应注释，不引入诊断instrumentation；SHA、准备和回退见`docs/sglang-f03-patch.md`。
+- 测试节选：`tests/fixtures/sglang_v0_5_23_minimax_resize.py.txt`；不修改上游许可或宣称HCU专属根因。
+
 ### SGLang Router（Apache-2.0，构建补丁）
 
 - 来源：SGLang Router官方Python sdist `sglang_router-0.3.2.tar.gz`，许可声明见该包pyproject.toml。

@@ -6,6 +6,9 @@
 MiniMax独立Rust Router补丁的源码准备、构建和交付边界见
 [Router补丁说明](docs/sglang-router-patches.md)；它不随adapter wheel自动应用。
 
+MiniMax F03图片短边缩放修复以社区SGLang v0.5.23为基线，见
+[F03构建补丁](docs/sglang-f03-patch.md)；仅显式离线生成候选，不随wheel改写宿主源码。
+
 **许可证与第三方声明**：本仓库以 Apache-2.0 发布（[LICENSE](LICENSE)）；
 引入的外部开源源码（flash-linear-attention、vLLM、causal-conv1d）与内部
 仓库移植清单见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
