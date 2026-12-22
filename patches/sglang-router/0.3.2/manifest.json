@@ -34,6 +34,18 @@
       "after": {
         "src/routers/http/pd_router.rs": "fdd7aaa292c14c1c4ee0fa04afd1d01da970abd51c01edc70e0fced6a9d50943"
       }
+    },
+    {
+      "file": "0003-dp-routing-fields.patch",
+      "sha256": "55cfdce6da5ae83fd7a03d0abc1854bc6b7b4670feb24f8cf105ef4ae572df6f",
+      "before": {
+        "src/protocols/chat.rs": "40ac2071fc2b9d0c51abe1584f6c993e1f9ca1481b520c8aa4fa65c6f9809349",
+        "tests/dp_routing_preservation.rs": null
+      },
+      "after": {
+        "src/protocols/chat.rs": "e920e3b204a1ba6f25853373a11b32454ef6e636d8f6bff502ecf588c84c2dac",
+        "tests/dp_routing_preservation.rs": "82f54b3f0ded28f15e3a500b217fa7f996c0398898b78d07ee0f0937cc35f137"
+      }
     }
   ]
 }

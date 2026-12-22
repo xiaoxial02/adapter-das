@@ -94,6 +94,23 @@ rustfmt及完整Router CI仍须正式构建环境补齐。原测试断言不修�
 历史同一PD错误候选含两项Rust测试及18/18原生Router mock通过，不等于本轮重跑或新机验收；
 本轮以两份原patch SHA不变及真实sdist前后源码SHA一致证明归仓没有悄悄改写候选。
 
+## 分阶段归仓验证边界
+
+`0003-dp-routing-fields.patch`：
+
+- ChatCompletionRequest显式保留SGLang worker的`routed_dp_rank`和
+  `disagg_prefill_dp_rank`可选整数。原先类型化反序列化会丢弃这些字段，
+  PD Router重新序列化后worker无法收到指定rank，不能据此宣称固定DP的受控对照。
+- 保留rank=0；缺失/null不注入新字段。只增加两个公开字段，不开放任意顶层字段，
+  客户端bootstrap字段仍不可信。rank范围、实际调度及头部优先级仍由worker决定；
+  此补丁不构成gRPC调度支持或worker范围校验的证明。
+- 增加六项真实协议类型Rust回归：非零、零、缺失/null、独立可选、非法类型和未知字段隔离。
+  该补丁已在独立诊断PD验证rank=0，但单独使用会将Decode非零rank误传Prefill；
+  必须结合下述角色隔离，不能把原生字段保真当成两端实际调度正确。
+
+本阶段只归入上述补丁及其顺序SHA、准备工具回归；正式部署仍需组合验证。
+字段保真不等于角色调度或所有视觉精度通过；后续角色隔离与快速错误处理不可由本阶段替代。
+
 ## Skill与后续维护
 
 本任务使用`skills/hcu-adapter-dev/SKILL.md`，输入为Router原始sdist及SHA、

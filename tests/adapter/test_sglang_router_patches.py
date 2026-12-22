@@ -168,11 +168,31 @@ def test_archive_capacity_limit_precedes_output_creation(tmp_path, monkeypatch):
 def test_router_patch_order_and_pd_regressions_are_preserved():
     manifest = json.loads((subject.PATCHES / 'manifest.json').read_text())
     assert [item['file'] for item in manifest['patches']] == [
-        '0001-multimodal-fields.patch', '0002-pd-error-response.patch']
+        '0001-multimodal-fields.patch', '0002-pd-error-response.patch', '0003-dp-routing-fields.patch']
     patch = (subject.PATCHES / manifest['patches'][1]['file']).read_text()
     assert manifest['patches'][1]['sha256'] == '9f46211ba220eaedb62c23cbb42984c204c84dfd469af99e4cbaff4d93bf4c16'
     assert 'async fn test_decode_error_response_json_and_status()' in patch
     assert 'async fn test_decode_error_response_plain_text()' in patch
+
+
+def test_dp_routing_patch_preserves_only_explicit_worker_ranks():
+    manifest = json.loads((subject.PATCHES / 'manifest.json').read_text())
+    item = manifest['patches'][2]
+    assert item['before'] == {
+        'src/protocols/chat.rs': manifest['patches'][0]['after']['src/protocols/chat.rs'],
+        'tests/dp_routing_preservation.rs': None}
+    patch = (subject.PATCHES / item['file']).read_text()
+    assert 'pub routed_dp_rank: Option<i32>' in patch
+    assert 'pub disagg_prefill_dp_rank: Option<i32>' in patch
+    assert '#[serde(flatten)]' not in patch
+    for name in ('explicit_dp_ranks_survive_serialization', 'zero_dp_ranks_are_not_omitted',
+            'absent_and_null_dp_ranks_are_not_added', 'independently_optional_dp_ranks_are_preserved',
+            'malformed_dp_rank_types_are_rejected', 'unrelated_top_level_fields_remain_untrusted'):
+        assert 'fn ' + name + '()' in patch
+
+
+
+
 
 
 def second_patch(patches, manifest):
