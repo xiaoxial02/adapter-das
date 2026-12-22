@@ -46,6 +46,16 @@
         "src/protocols/chat.rs": "e920e3b204a1ba6f25853373a11b32454ef6e636d8f6bff502ecf588c84c2dac",
         "tests/dp_routing_preservation.rs": "82f54b3f0ded28f15e3a500b217fa7f996c0398898b78d07ee0f0937cc35f137"
       }
+    },
+    {
+      "file": "0004-pd-role-local-ranks.patch",
+      "sha256": "62c98f701edfdcb98c5e375ad816911c70af4c3987809d08d76da4c0f9d2f631",
+      "before": {
+        "src/routers/http/pd_router.rs": "fdd7aaa292c14c1c4ee0fa04afd1d01da970abd51c01edc70e0fced6a9d50943"
+      },
+      "after": {
+        "src/routers/http/pd_router.rs": "aab12716c8584f298c6bd9b950b44e1c183a6c449a8531d4b8e2e3838843d9a7"
+      }
     }
   ]
 }

@@ -168,7 +168,7 @@ def test_archive_capacity_limit_precedes_output_creation(tmp_path, monkeypatch):
 def test_router_patch_order_and_pd_regressions_are_preserved():
     manifest = json.loads((subject.PATCHES / 'manifest.json').read_text())
     assert [item['file'] for item in manifest['patches']] == [
-        '0001-multimodal-fields.patch', '0002-pd-error-response.patch', '0003-dp-routing-fields.patch']
+        '0001-multimodal-fields.patch', '0002-pd-error-response.patch', '0003-dp-routing-fields.patch', '0004-pd-role-local-ranks.patch']
     patch = (subject.PATCHES / manifest['patches'][1]['file']).read_text()
     assert manifest['patches'][1]['sha256'] == '9f46211ba220eaedb62c23cbb42984c204c84dfd469af99e4cbaff4d93bf4c16'
     assert 'async fn test_decode_error_response_json_and_status()' in patch
@@ -191,6 +191,15 @@ def test_dp_routing_patch_preserves_only_explicit_worker_ranks():
         assert 'fn ' + name + '()' in patch
 
 
+def test_pd_role_ranks_patch_chains_after_original_error_fix():
+    manifest = json.loads((subject.PATCHES / 'manifest.json').read_text())
+    item = manifest['patches'][3]
+    assert item['before'] == manifest['patches'][1]['after']
+    patch = (subject.PATCHES / item['file']).read_text()
+    assert 'fn replace_routed_dp_rank(' in patch
+    assert 'Self::replace_routed_dp_rank(&mut json_request, decode_rank)' in patch
+    assert 'fn test_pd_body_ranks_are_role_local()' in patch
+    assert '.get("disagg_prefill_dp_rank")' in patch
 
 
 

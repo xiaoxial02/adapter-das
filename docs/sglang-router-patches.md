@@ -108,6 +108,16 @@ rustfmt及完整Router CI仍须正式构建环境补齐。原测试断言不修�
   该补丁已在独立诊断PD验证rank=0，但单独使用会将Decode非零rank误传Prefill；
   必须结合下述角色隔离，不能把原生字段保真当成两端实际调度正确。
 
+`0004-pd-role-local-ranks.patch`：
+
+- PD HTTP分支将请求体`routed_dp_rank`用于Decode；Prefill仅用显式
+  `disagg_prefill_dp_rank`作为自身`routed_dp_rank`，缺省/null则不注入Prefill固定rank。
+  原Decode字段和KV位置提示保持不变。IFB/regular路径不变。
+- 解决PF仅一个DP、D有八个DP时，固定D1误使PF收到rank1并返回400的问题。
+  reqwest构建Prefill请求体后恢复Decode字段，只修改顶层标量，不深拷贝整个媒体请求。
+- 范围仅请求体；现有高优先级路由头语义未扩展，不宣称gRPC、dp-aware worker选择、
+  任意PF拓扑自动发现或非零PF实机已验收。新增真实PDRouter角色隔离Rust回归。
+
 本阶段只归入上述补丁及其顺序SHA、准备工具回归；正式部署仍需组合验证。
 字段保真不等于角色调度或所有视觉精度通过；后续角色隔离与快速错误处理不可由本阶段替代。
 
