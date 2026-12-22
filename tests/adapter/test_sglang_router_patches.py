@@ -168,7 +168,8 @@ def test_archive_capacity_limit_precedes_output_creation(tmp_path, monkeypatch):
 def test_router_patch_order_and_pd_regressions_are_preserved():
     manifest = json.loads((subject.PATCHES / 'manifest.json').read_text())
     assert [item['file'] for item in manifest['patches']] == [
-        '0001-multimodal-fields.patch', '0002-pd-error-response.patch', '0003-dp-routing-fields.patch', '0004-pd-role-local-ranks.patch']
+        '0001-multimodal-fields.patch', '0002-pd-error-response.patch', '0003-dp-routing-fields.patch',
+        '0004-pd-role-local-ranks.patch', '0005-pd-fail-fast-errors.patch']
     patch = (subject.PATCHES / manifest['patches'][1]['file']).read_text()
     assert manifest['patches'][1]['sha256'] == '9f46211ba220eaedb62c23cbb42984c204c84dfd469af99e4cbaff4d93bf4c16'
     assert 'async fn test_decode_error_response_json_and_status()' in patch
@@ -202,6 +203,15 @@ def test_pd_role_ranks_patch_chains_after_original_error_fix():
     assert '.get("disagg_prefill_dp_rank")' in patch
 
 
+def test_pd_fail_fast_patch_chains_after_role_routing():
+    manifest = json.loads((subject.PATCHES / 'manifest.json').read_text())
+    item = manifest['patches'][4]
+    assert item['before'] == manifest['patches'][3]['after']
+    patch = (subject.PATCHES / item['file']).read_text()
+    assert 'tokio::select!' in patch
+    assert 'fn worker_error_response(' in patch
+    assert 'format!("{worker}_{error_code}")' in patch
+    assert 'async fn test_prefill_error_response_json_and_status()' in patch
 
 
 def second_patch(patches, manifest):

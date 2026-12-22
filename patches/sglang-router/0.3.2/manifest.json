@@ -56,6 +56,16 @@
       "after": {
         "src/routers/http/pd_router.rs": "aab12716c8584f298c6bd9b950b44e1c183a6c449a8531d4b8e2e3838843d9a7"
       }
+    },
+    {
+      "file": "0005-pd-fail-fast-errors.patch",
+      "sha256": "e2bddfc1467f03e10fd1c205a3f858b8ad35e6eed143faa63c972d0c67ba7acf",
+      "before": {
+        "src/routers/http/pd_router.rs": "aab12716c8584f298c6bd9b950b44e1c183a6c449a8531d4b8e2e3838843d9a7"
+      },
+      "after": {
+        "src/routers/http/pd_router.rs": "bc66c0d528d9b4fddde6e12022d532ad20e15cf240dbbeda2bb0a7947f80853b"
+      }
     }
   ]
 }
